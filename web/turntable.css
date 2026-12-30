@@ -1,0 +1,149 @@
+.player.turntable {
+  container: turntable / inline-size;
+  aspect-ratio: 1.96;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  isolation: isolate;
+  --muted: #eef1fc;
+  --accent: #ffb0bd;
+  border-color: #f7fcff48;
+  background:
+    radial-gradient(ellipse at 11% -50%, #c8bfd33b, transparent 78%),
+    linear-gradient(127deg, #2b2b36da, #141622d9 66%, #161d2acb);
+  box-shadow: inset 0 1px 1px #ffffff18, inset 0 -1px 1px #0002,
+    0 8px 22px #0a10272b, 0 2px 5px #0206141a;
+}
+.turntable .record {
+  width: 40.4cqw;
+  margin: 0 6.6cqw 0 4.9cqw;
+  border: none;
+  background: conic-gradient(from 100deg,#14151b,#3d424a,#191a1f,#646872,#12131a,#32323d,#15161e);
+  box-shadow: 0 0 0 .7cqw #101016, 0 .3cqw 0 .93cqw #ffffff2b,
+    0 1.7cqw 3.2cqw #000a, 0 0 0 1cqw #16181fb0;
+  animation: none;
+}
+.turntable .record::before, .turntable .record::after { content: none }
+.turntable .record:hover .tt-disc { filter: brightness(1.15) }
+.tt-disc {
+  position: absolute;
+  inset: 1%;
+  background:
+    repeating-radial-gradient(circle closest-side,#bfc8d622 0 .4%,#100f1377 .95% 2.4%,#06060a10 2.5% 3.5%),
+    radial-gradient(circle closest-side,#11121a 45%,#0005 46%,transparent 47% 58%,#0004 59% 61%,transparent 62% 80%,#0005 80.5% 82%,transparent 83% 94%,#111217 95%,#21232a 96%,#0a0b0f 99%),
+    conic-gradient(from 4deg,#0e0f13,#16171d 21deg,#37383f 45deg,#5e626b 55deg,#474954 59deg,
+      #16171d 77deg,#08080c 98deg,#17171f 125deg,#37343c 136deg,#101118 150deg,
+      #0c0d12 188deg,#24252c 211deg,#5a5d63 233deg,#3a3b40 241deg,#131318 262deg,
+      #0b0c10 294deg,#282733 318deg,#0e0f13 347deg);
+  border-radius: 50%;
+  transition: filter .25s;
+}
+.tt-label, .tt-cover {
+  position: absolute;
+  inset: 29%;
+  width: 42%;
+  height: 42%;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 0 0 .4cqw #0e0e13, 0 0 0 .55cqw #fff2;
+  animation: tt-rotate 12s linear infinite paused;
+}
+.playing .tt-label, .playing .tt-cover { animation-play-state: running }
+/* In transparent Wallpaper Engine overlay mode, throttle vinyl spin to avoid 165Hz full-screen DWM recomposites while idle */
+.live-wall .playing .tt-label,
+.live-wall .playing .tt-cover { animation: tt-rotate 20s steps(24) infinite running; }
+.live-wall .turntable.playing:hover .tt-label,
+.live-wall .turntable.playing:hover .tt-cover { animation: tt-rotate 12s linear infinite running; }
+.paused .tt-label, .paused .tt-cover { animation-play-state: paused !important }
+@keyframes tt-rotate { to { transform: rotate(360deg) } }
+.tt-pin {
+  position: absolute;
+  inset: 47.7%;
+  border-radius: 50%;
+  background: linear-gradient(120deg,#6f6f71,#ffffff 43%,#72737c);
+  box-shadow: 0 0 0 .35cqw #211521, 0 .5cqw .8cqw #000b;
+}
+.tt-arm {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(.65cqw 1cqw .6cqw #020208b3);
+}
+.tt-needle { transform-origin: 111px 13px; transform: rotate(-8deg); transition: transform .7s cubic-bezier(.5,0,.2,1) }
+.playing .tt-needle { transform: rotate(var(--tt-angle,1deg)) }
+.turntable > .stretch { margin-right: 5.6cqw }
+.turntable .song { gap: .5cqw; height: 9.3cqw }
+.turntable .songName {
+  font-size: clamp(12px,5.6cqw,18px);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: .015em;
+}
+.turntable .songName:hover { color: #ffcfda }
+.turntable:not(.tt-empty) .songName { font-size: clamp(12px,5.1cqw,17px) }
+.turntable .mini { width: 10cqw; height: 10cqw }
+.turntable .playlist { width: 8.8cqw; height: 8.8cqw; margin-right: -1.3cqw }
+.turntable .playlist .ico { width: 6.6cqw; height: 6.6cqw }
+.tt-meta {
+  display: flex;
+  align-items: center;
+  height: 7.3cqw;
+  gap: 1.4cqw;
+  color: #e8edffc2;
+  font-size: clamp(10px,4.05cqw,13px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tt-time { letter-spacing: .014em }
+.tt-add { gap: 1.2cqw; margin-left: -.65cqw; border-radius: 5px; height: 100% }
+.tt-add svg { width: 5.4cqw; height: 5.4cqw; color: #ffb8c7 }
+.tt-add:hover { color: #fff }
+.turntable:not(.tt-empty) .tt-add span, .tt-empty .tt-time, .tt-smtc .tt-add, .tt-smtc .tt-time { display: none }
+.tt-artist {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: #dbe7ffc9; font-size: clamp(10px, 3.85cqw, 12.5px);
+}
+.tt-src {
+  margin-left: auto; flex: none; padding: 1px 6px; border-radius: 99px;
+  font-size: clamp(9px, 3.2cqw, 10.5px); font-weight: 550; letter-spacing: .02em;
+  background: rgba(124, 224, 255, .20); color: #bceeff; border: 1px solid rgba(152, 232, 255, .36);
+}
+.tt-src:hover { background: rgba(124, 224, 255, .34); color: #fff }
+.turntable .track {
+  height: 7.6cqw;
+  margin: 0 0 .9cqw;
+  background: linear-gradient(to right,#ffaaba var(--played,0%),#ffffff42 var(--played,0%)) center / 100% max(2px,.85cqw) no-repeat;
+}
+.turntable .track::-webkit-slider-thumb {
+  width: max(6px,2.65cqw); height: max(6px,2.65cqw);
+  background: #fff;
+  box-shadow: 0 .3cqw .6cqw #16192166;
+}
+.turntable .track:disabled { cursor: default }
+.turntable .track:disabled::-webkit-slider-thumb { background: #e4e6ed }
+.turntable .playbar { justify-content: space-between; gap: 0; margin: 0 -.4cqw }
+.turntable .playbar .ico { width: 7.4cqw; height: 7.4cqw }
+.turntable .playbar .round {
+  width: 12.3cqw;
+  height: 12.3cqw;
+  color: #20212c;
+  background: linear-gradient(130deg,#fff,#eaedf5);
+  box-shadow: 0 .8cqw 2cqw #0003;
+}
+.turntable .playbar .round:hover { background: #fff; transform: scale(1.06) }
+.turntable .playbar .round:active { transform: scale(.95) }
+.turntable .play .ico { width: 6.8cqw; height: 6.8cqw }
+@container turntable (max-width: 235px) {
+  .turntable > .stretch { margin-right: 5cqw }
+  .turntable .record { margin-right: 5.5cqw }
+  .turntable .playbar .round { width: 13.6cqw; height: 13.6cqw }
+  .turntable .playlist .ico { width: 7.5cqw; height: 7.5cqw }
+  .turntable .song { height: 10.3cqw }
+  .turntable .track { margin-bottom: .5cqw }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-label { animation: none }
+  .tt-needle { transition: none }
+}

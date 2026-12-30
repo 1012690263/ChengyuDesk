@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>澄屿桌面</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="canvas.css">
+<script src="icons.js" defer></script>
+<script src="canvas.js" defer></script>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="turntable.css">
+<link rel="stylesheet" href="gallery.css">
+<link rel="stylesheet" href="prism.css">
+<script src="studio.js" defer></script>
+<script src="turntable.js" defer></script>
+<script src="gallery.js" defer></script>
+<script src="prism.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div id="wall"></div><div class="shade"></div>
+<div id="desktop">
+  <header id="top">
+    <button id="brand" title="桌面菜单"><svg viewBox="0 0 32 32" width="32" height="32" fill="currentColor"><path d="M16.2 4V20.5H5Q12.6 12.7 16.2 4M18.4 10L27 20.5H18.4Z"/><path d="M3 22.5Q15 24.7 29 22.5L24 26.5H8Z"/></svg></button>
+
+    <button id="search" title="搜索应用与文件 (Ctrl + K)"><i data-svg="search"></i></button>
+    <button id="matrixBtn" title="3D 棱镜格子 (Ctrl + M)"><i data-svg="matrix"></i></button>
+    <div id="pins"></div><div class="stretch"></div>
+    <div id="tools">
+      <button id="add" title="添加"><i data-svg="plus"></i></button>
+      <button id="layout" title="调整桌面布局"><i data-svg="move"></i></button>
+      <button id="settings" title="个性化设置"><i data-svg="tune"></i></button>
+    </div>
+    <div id="railStatus"></div>
+  </header>
+  <div id="drag"></div>
+  <div id="windows">
+      <button id="min" title="隐藏到托盘 (Esc)"><i data-svg="minus"></i></button>
+      <button id="size" title="切换窗口大小"><i data-svg="shrink"></i></button>
+      <button id="close" title="退出澄屿桌面"><i data-svg="close"></i></button>
+  </div>
+  <main id="stage"></main>
+  <nav id="dock"></nav>
+</div>
+<div id="dropzone">松开鼠标添加到桌面</div>
+<div id="over"></div><div id="menus"></div><div id="toast" role="status"></div>
+<audio id="audio" preload="metadata"></audio>
+</body>
+</html>

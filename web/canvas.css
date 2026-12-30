@@ -1,0 +1,277 @@
+.cy-canvas {
+  position:absolute; inset:0; overflow:hidden; isolation:isolate; outline:0;
+  background-image:radial-gradient(circle at center, #fff7 0 .85px, #244e7633 1.15px, transparent 1.7px);
+  color:var(--ink); cursor:grab; user-select:none; touch-action:none;
+}
+.cy-canvas *, .cy-canvas *::before { box-sizing:border-box }
+.cy-canvas .cyc-world { position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0 }
+.cy-canvas .cyc-button {
+  padding:0; margin:0; display:inline-grid; place-items:center; flex:none; width:34px; height:34px;
+  border-radius:10px; color:inherit; background:none; border:0; cursor:pointer; outline-offset:1px;
+  font:inherit; transition:background .12s,color .12s,transform .12s;
+}
+.cy-canvas .cyc-button:hover { background:var(--soft); color:var(--accent) }
+.cy-canvas .cyc-button:focus-visible { outline:2px solid var(--accent) }
+.cy-canvas .cyc-button:active { transform:scale(.94) }
+.cy-canvas .ico { width:19px; height:19px; pointer-events:none }
+.cy-canvas .cyc-bar {
+  position:absolute; z-index:3; display:flex; align-items:center; right:24px; bottom:24px;
+  border-radius:17px; padding:6px; gap:2px; cursor:default;
+}
+.cy-canvas .cyc-divider { margin:0 5px; height:18px; width:1px; background:currentColor; opacity:.18 }
+.cy-canvas .cyc-percent { width:46px; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums }
+@media(max-width:1240px) {
+  .cy-canvas .cyc-bar { bottom:92px; right:18px }
+}
+.cy-canvas .cyc-card {
+  position:absolute; left:0; top:0; display:flex; align-items:center; border-radius:18px;
+  cursor:grab; overflow:hidden; transform-origin:0 0;
+}
+.cy-canvas .cyc-selected {
+  z-index:2; outline:2px solid color-mix(in srgb,var(--accent) 76%,white); outline-offset:3px;
+}
+.cy-canvas .cyc-card .cyc-more, .cy-canvas .cyc-card .cyc-open {
+  position:absolute; right:8px; top:6px; width:26px; height:26px; opacity:0; border-radius:8px;
+}
+.cy-canvas .cyc-card .cyc-open { left:8px; right:auto }
+.cy-canvas .cyc-link .cyc-open, .cy-canvas .cyc-image .cyc-button {
+  color:#263542; background:rgba(255,255,255,.86); box-shadow:0 1px 6px #13365918;
+}
+.cy-canvas .cyc-card:is(:hover,:focus-within,.cyc-selected) :is(.cyc-open,.cyc-more,.cyc-resize) { opacity:1 }
+.cy-canvas .cyc-resize {
+  position:absolute; right:0; bottom:0; width:22px; height:22px; cursor:nwse-resize; opacity:0;
+  transition:opacity .15s;
+}
+.cy-canvas .cyc-resize .ico { opacity:.65; width:16px; height:16px }
+.cy-canvas .cyc-image .cyc-resize { background:rgba(255,255,255,.8); color:#263542; border-radius:8px 0 0 0 }
+.cy-canvas.cyc-dragging, .cy-canvas .cyc-card.cyc-dragging { cursor:grabbing }
+.cy-canvas [data-tone="0"] { --paper:#fff1be; --dot:#ffc748 }
+.cy-canvas [data-tone="1"] { --paper:#cdf5e3; --dot:#4bcba3 }
+.cy-canvas [data-tone="2"] { --paper:#d5ebff; --dot:#6baff8 }
+.cy-canvas [data-tone="3"] { --paper:#ffdee5; --dot:#fc90af }
+.cy-canvas [data-tone="4"] { --paper:#e7dfff; --dot:#ad92fb }
+.cy-canvas .cyc-note {
+  display:flex; flex-direction:column; align-items:stretch;
+  background:linear-gradient(120deg,#ffffff4d,transparent 78%), color-mix(in srgb,var(--paper) 94%,transparent);
+  box-shadow:inset 0 1px 1px #fff9,0 12px 40px #0e305521,0 2px 5px #0d305424;
+  border:1px solid #fffa; color:#35414d; backdrop-filter:blur(16px);
+}
+.cy-canvas .cyc-head { display:flex; align-items:center; padding:0 42px 0 12px; flex:none; height:39px; gap:8px }
+.cy-canvas .cyc-head .ico { margin-right:auto; opacity:.46; width:17px; height:17px }
+.cy-canvas .cyc-note .cyc-more { opacity:.7; color:inherit }
+.cy-canvas .cyc-note .cyc-more:hover { background:#0001 }
+.cy-canvas .cyc-swatch { width:12px; height:12px; border-radius:50%; background:var(--dot); box-shadow:inset 0 0 0 1px #0000000a }
+.cy-canvas .cyc-swatch:hover { background:var(--dot); transform:scale(1.2) }
+.cy-canvas .cyc-swatch[aria-pressed=true] { box-shadow:0 0 0 1.5px white,0 0 0 2.5px #35414d77 }
+.cy-canvas .cyc-text {
+  margin:0 12px 16px 18px; padding:0 5px 0 0; flex:1; min-height:0; border:0; resize:none;
+  color:inherit; background:none; outline:0; font:inherit; font-size:14px; line-height:1.65;
+  user-select:text; cursor:text; overscroll-behavior:contain; scrollbar-width:thin;
+}
+.cy-canvas .cyc-link { gap:13px; padding:0 31px 0 16px }
+.cy-canvas .cyc-icon {
+  position:relative;
+  width:var(--cyc-icon-size); height:var(--cyc-icon-size); flex:none;
+  display:grid; place-items:center; pointer-events:none;
+}
+.cy-canvas .cyc-icon > *, .cy-canvas .cyc-icon img { width:100%; height:100%; object-fit:contain; max-width:100%; max-height:100% }
+.cy-canvas .cyc-name { min-width:0; flex:1; display:grid; gap:4px }
+.cy-canvas .cyc-name strong, .cy-canvas .cyc-name span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.cy-canvas .cyc-name strong { font-size:14px; font-weight:600 }
+.cy-canvas .cyc-name span { font-size:12px; color:var(--muted) }
+.cy-canvas .cyc-image { padding:6px; justify-content:center }
+.cy-canvas .cyc-photo { width:100%; height:100%; object-fit:contain; border-radius:13px; pointer-events:none }
+.cy-canvas .cyc-missing { padding:12px; font-size:13px; word-break:break-word }
+
+/* =====================================================================
+   ADVANCED VECTOR SKETCHPAD CARD ("自由画板" — White Paper / Dot / Grid / Dark)
+   ===================================================================== */
+.cy-canvas .cyc-sketch {
+  display:flex; flex-direction:column; align-items:stretch;
+  background:#ffffff; color:#1c2333;
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 16px 46px rgba(10,22,48,.22), 0 3px 10px rgba(10,22,48,.12), inset 0 1px 0 #fff;
+  cursor:default;
+}
+.cy-canvas .cyc-sketch[data-paper="dark"] {
+  background:#151b2b; color:#eef4ff;
+  border-color:rgba(164,210,255,.24);
+  box-shadow:0 18px 50px rgba(4,8,22,.46), inset 0 1px 0 rgba(200,232,255,.16);
+}
+.cy-canvas .cyc-sketch-head {
+  height:40px; padding:0 36px 0 8px; gap:4px;
+  cursor:grab; border-bottom:1px solid rgba(28,36,54,.08);
+  background:rgba(246,249,254,.92);
+}
+.cy-canvas .cyc-sketch[data-paper="dark"] .cyc-sketch-head {
+  background:rgba(24,31,48,.94);
+  border-bottom-color:rgba(210,230,255,.10);
+}
+.cy-canvas .cyc-sketch-grip {
+  display:inline-grid; place-items:center; width:20px; height:24px; opacity:.45; flex:none;
+}
+.cy-canvas .cyc-sketch-grip .ico { width:15px; height:15px }
+.cy-canvas .cyc-sketch-tools,
+.cy-canvas .cyc-sketch-actions {
+  display:flex; align-items:center; gap:2px;
+}
+.cy-canvas .cyc-sketch-actions { margin-left:auto }
+.cy-canvas .cyc-sk-btn {
+  width:27px; height:27px; border-radius:8px; color:inherit; opacity:.78;
+}
+.cy-canvas .cyc-sk-btn .ico { width:15px; height:15px }
+.cy-canvas .cyc-sk-btn:hover { opacity:1; background:rgba(30,45,76,.08); color:var(--accent) }
+.cy-canvas .cyc-sketch[data-paper="dark"] .cyc-sk-btn:hover { background:rgba(255,255,255,.11) }
+.cy-canvas .cyc-sk-btn.active {
+  opacity:1; background:#1e2433; color:#fff;
+  box-shadow:0 2px 6px rgba(15,24,45,.22);
+}
+.cy-canvas .cyc-sketch[data-paper="dark"] .cyc-sk-btn.active {
+  background:#60a5fa; color:#0b1120;
+}
+.cy-canvas .cyc-sk-btn:disabled { opacity:.28; pointer-events:none }
+.cy-canvas .cyc-sketch .cyc-more {
+  top:7px; right:6px; opacity:.65; color:inherit;
+}
+.cy-canvas .cyc-sketch .cyc-more:hover { opacity:1; background:rgba(30,45,76,.08) }
+.cy-canvas .cyc-sketch[data-paper="dark"] .cyc-more:hover { background:rgba(255,255,255,.11) }
+
+.cy-canvas .cyc-sketch-wrap {
+  position:relative; flex:1; min-height:0; overflow:hidden;
+}
+.cy-canvas .cyc-sketch-pad {
+  display:block; width:100%; height:100%; touch-action:none; cursor:crosshair;
+}
+.cy-canvas .cyc-sketch-pad[data-tool="eraser"] { cursor:none }
+.cy-canvas .cyc-sketch-pad[data-tool="text"] { cursor:text }
+.cy-canvas .cyc-sketch-editor {
+  position:absolute; z-index:4; margin:0; padding:1px 4px;
+  border:1.5px dashed rgba(37,99,235,.65); border-radius:6px;
+  background:rgba(255,255,255,.78);
+  font-family:"Segoe UI Variable","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  font-weight:500; resize:none; overflow:hidden; outline:none;
+  user-select:text; cursor:text; white-space:pre;
+  box-shadow:0 4px 14px rgba(15,23,42,.12);
+}
+.cy-canvas .cyc-sketch[data-paper="dark"] .cyc-sketch-editor {
+  background:rgba(21,27,43,.84); border-color:rgba(96,165,250,.72);
+}
+.cy-canvas .cyc-sketch-hint {
+  position:absolute; inset:0; display:grid; place-items:center;
+  pointer-events:none; font-size:13px; letter-spacing:.04em;
+  color:rgba(100,116,139,.56); transition:opacity .22s ease;
+}
+.cy-canvas .cyc-sketch[data-paper="dark"] .cyc-sketch-hint { color:rgba(186,208,240,.36) }
+.cy-canvas .cyc-sketch-hint.hidden { opacity:0 }
+
+/* Floating translucent ink & stroke-weight pill along bottom of paper */
+.cy-canvas .cyc-sketch-dock {
+  position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+  display:flex; align-items:center; gap:8px; padding:5px 10px;
+  border-radius:999px;
+  background:rgba(255,255,255,.88);
+  border:1px solid rgba(30,45,76,.11);
+  box-shadow:0 6px 20px rgba(12,24,52,.14);
+  backdrop-filter:blur(10px);
+  transition:opacity .2s ease, transform .2s ease;
+}
+.cy-canvas .cyc-sketch[data-paper="dark"] .cyc-sketch-dock {
+  background:rgba(24,31,48,.88);
+  border-color:rgba(196,222,255,.18);
+  box-shadow:0 6px 22px rgba(0,0,0,.38);
+}
+.cy-canvas .cyc-sketch-wrap.is-drawing .cyc-sketch-dock {
+  opacity:.18; pointer-events:none;
+}
+.cy-canvas .cyc-sketch-colors,
+.cy-canvas .cyc-sketch-sizes {
+  display:flex; align-items:center; gap:5px;
+}
+.cy-canvas .cyc-sketch-sep {
+  width:1px; height:15px; background:currentColor; opacity:.16;
+}
+.cy-canvas .cyc-ink-dot {
+  width:16px; height:16px; border-radius:50%;
+  background:var(--ink-c); border:1px solid rgba(0,0,0,.14);
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+.cy-canvas .cyc-ink-dot:hover { transform:scale(1.18) }
+.cy-canvas .cyc-ink-dot.active {
+  transform:scale(1.14);
+  box-shadow:0 0 0 2px #fff, 0 0 0 3.6px var(--ink-c);
+}
+.cy-canvas .cyc-sketch[data-paper="dark"] .cyc-ink-dot.active {
+  box-shadow:0 0 0 2px #181f30, 0 0 0 3.6px var(--ink-c);
+}
+.cy-canvas .cyc-ink-custom {
+  position:relative; width:16px; height:16px; border-radius:50%; cursor:pointer;
+  background:conic-gradient(#f43f5e,#f59e0b,#10b981,#3b82f6,#8b5cf6,#f43f5e);
+  border:1px solid rgba(0,0,0,.14); overflow:hidden; display:block;
+}
+.cy-canvas .cyc-ink-custom:hover { transform:scale(1.18) }
+.cy-canvas .cyc-ink-custom input {
+  position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;
+}
+.cy-canvas .cyc-size-dot {
+  width:22px; height:22px; border-radius:50%; display:grid; place-items:center;
+}
+.cy-canvas .cyc-size-dot i {
+  display:block; border-radius:50%; background:currentColor; opacity:.62;
+  transition:opacity .15s, transform .15s;
+}
+.cy-canvas .cyc-size-dot:hover { background:rgba(30,45,76,.08) }
+.cy-canvas .cyc-sketch[data-paper="dark"] .cyc-size-dot:hover { background:rgba(255,255,255,.12) }
+.cy-canvas .cyc-size-dot.active { background:rgba(37,99,235,.15); color:#2563eb }
+.cy-canvas .cyc-sketch[data-paper="dark"] .cyc-size-dot.active { background:rgba(96,165,250,.22); color:#60a5fa }
+.cy-canvas .cyc-size-dot.active i { opacity:1 }
+.cy-canvas .cyc-sketch .cyc-resize {
+  background:rgba(248,250,255,.78); color:#334155; border-radius:8px 0 0 0;
+}
+.cy-canvas .cyc-sketch[data-paper="dark"] .cyc-resize {
+  background:rgba(26,34,54,.84); color:#cbd5e1;
+}
+
+/* Card-to-Card Curved Connectors (SVG Layer in .cyc-world) */
+.cy-canvas .cyc-edges {
+  position:absolute; left:0; top:0; width:1px; height:1px;
+  overflow:visible; pointer-events:none; z-index:0;
+  color:rgba(37,99,235,.78);
+}
+.dark .cy-canvas .cyc-edges { color:rgba(125,211,252,.86) }
+.cy-canvas .cyc-edge-vis {
+  fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round;
+  transition:stroke .16s ease, stroke-width .16s ease;
+}
+.cy-canvas .cyc-edge-hit {
+  fill:none; stroke:transparent; stroke-width:16; pointer-events:stroke; cursor:pointer;
+}
+.cy-canvas .cyc-edge:hover .cyc-edge-vis {
+  stroke:#e11d48; stroke-width:3.2;
+}
+.cy-canvas .cyc-button.active {
+  background:var(--accent); color:#fff;
+}
+.cy-canvas.cyc-connecting .cyc-card {
+  cursor:crosshair;
+}
+.cy-canvas .cyc-card.cyc-connect-src {
+  outline:2.5px solid #2563eb; outline-offset:4px;
+  box-shadow:0 0 0 6px rgba(37,99,235,.18);
+}
+
+/* Sketchpad One-Click Fullscreen Focus Overlay */
+.cy-canvas .cyc-fs-veil {
+  position:fixed; inset:0; z-index:30;
+  background:rgba(10,16,32,.46); backdrop-filter:blur(8px);
+  display:grid; place-items:center;
+  animation:cycFade .18s ease;
+}
+@keyframes cycFade { from { opacity:0 } }
+.cy-canvas .cyc-sketch.cyc-sketch-fs {
+  position:relative !important; left:auto !important; top:auto !important;
+  width:min(92vw, 1320px) !important; height:min(86vh, 860px) !important;
+  transform:none !important; border-radius:20px;
+  box-shadow:0 28px 90px rgba(4,10,28,.45);
+}
+.cy-canvas .cyc-sketch.cyc-sketch-fs .cyc-sketch-head { cursor:default }
+.cy-canvas .cyc-sketch.cyc-sketch-fs .cyc-resize { display:none }

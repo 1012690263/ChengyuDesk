@@ -1,0 +1,24 @@
+# Build outputs & packaged archives
+/dist/
+/tests/out/
+/vendor/*.nupkg
+*.exe
+*.pdb
+*.zip
+*.mp4
+*.log
+
+# Runtime & IDE artifacts
+*.exe.WebView2/
+__pycache__/
+.vs/
+bin/
+obj/
+.DS_Store
+Thumbs.db
+
+# Local personal preview captures (keep only sanitized docs/ showcase assets)
+/桌面预览.png
+/澄屿桌面-*.png
+/澄屿桌面-*.mp4
+/澄屿桌面-*.zip
