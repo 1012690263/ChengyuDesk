@@ -8,7 +8,7 @@
 [![Runtime](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?style=flat-square)](https://dotnet.microsoft.com/)
 [![WebView2](https://img.shields.io/badge/UI-Edge%20WebView2-00A4EF?style=flat-square)](https://developer.microsoft.com/microsoft-edge/webview2/)
 [![Build](https://img.shields.io/badge/Build-Zero--NuGet%20Offline-10B981?style=flat-square)](#从源码构建)
-[![License](https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0-E11D48?style=flat-square)](LICENSE)
 
 <br />
 
@@ -177,6 +177,10 @@ Start-Process -FilePath .\tests\out\澄屿桌面.exe -WindowStyle Hidden -Wait
 
 ---
 
-## 开源协议
+## 许可协议与商业授权
 
-本项目基于 [MIT License](LICENSE) 开源；内置的 `vendor/WebView2` 分发组件遵循其同目录下的 Microsoft 官方许可协议。
+本项目采用 **PolyForm Noncommercial License 1.0.0 + 双重商业授权** 模式：
+
+- **非商用免费**：个人日常使用、学习研究与非商业用途免费（须完整保留版权与协议声明），详见 [LICENSE](LICENSE)。
+- **严禁未经授权商用**：任何商业发行、收费/广告/会员变现、打包倒卖、企业或外包商用项目及二次倒卖代码/美术资源均须事先获取作者书面付费授权，详见 [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)。
+- **第三方组件说明**：内置的 `vendor/WebView2` 运行时依赖遵循其同目录下的 Microsoft 官方许可协议。
