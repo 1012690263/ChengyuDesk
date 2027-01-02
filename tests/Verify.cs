@@ -611,6 +611,11 @@ namespace Chengyu {
             await SaveScreen("popover");
             await Check("$('[data-pop=\"wifi\"]').click();return !!$('.ctrl-pop')");
             await Task.Delay(500);
+            await Check("return !!$('.trayBtn')");
+            await Check("$('.trayBtn').click();return !!$('.tray-pop')");
+            await Task.Delay(600);
+            await Check("return $$('.tray-pop .tray-cell').length>=0 && !!$('#trayNat') && !!$('#trayRef')");
+            await SaveScreen("tray-pop");
             await Check("menus.replaceChildren();return !menus.firstChild");
             await Check("$('.plan').click();$('#todoText').value='test task';$('#newTask').click();return !!$('.agenda .row')&&!!$('.week .busy')");
             await Check("$('.agenda .row input').click();const ok=!$('.week .busy');$('.agenda button').click();closeDialog();return ok");

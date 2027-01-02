@@ -20,6 +20,7 @@ namespace Chengyu
         internal const uint AppBarCallbackMsg = 0x0400 + 0x57;
 
         static bool weHidNativeTaskbar;
+        static long peekUntilTick;
         static bool appBarRegistered;
         static IntPtr appBarHwnd = IntPtr.Zero;
 
@@ -105,12 +106,33 @@ namespace Chengyu
         internal static void KeepNativeTaskbarHidden()
         {
             if (!weHidNativeTaskbar) return;
+            if (peekUntilTick != 0)
+            {
+                if (Environment.TickCount - peekUntilTick < 0) return;
+                peekUntilTick = 0;
+            }
             try
             {
                 foreach (var h in FindTaskbarWindows())
                 {
                     if (IsWindow(h) && IsWindowVisible(h))
                         ShowWindow(h, SW_HIDE);
+                }
+            }
+            catch { }
+        }
+
+        // Temporarily reveals Windows' native taskbar (e.g. for accessing app-specific native tray submenus)
+        // and automatically re-hides it once the peek window expires.
+        internal static void PeekNativeTaskbar(int durationMs)
+        {
+            if (!weHidNativeTaskbar) return;
+            peekUntilTick = Environment.TickCount + Math.Max(3000, durationMs);
+            try
+            {
+                foreach (var h in FindTaskbarWindows())
+                {
+                    if (IsWindow(h)) ShowWindow(h, SW_SHOW);
                 }
             }
             catch { }

@@ -26,8 +26,8 @@
   左右两翼贴合虚拟曲面显示器弧度；鼠标掠过组件时触发 60fps 弹簧阻尼 3D 磁吸倾斜、棱镜边缘微光与弹性回弹。全程纯 GPU `transform3d` 合成（实测约 `0.019 ms/帧`），指针离开后自动进入 `0%` 静置休眠，流畅不掉帧。
 - **🎬 Wallpaper Engine / Lively 动态壁纸原生透明叠加与交互透传**
   通过 Windows 原生 `SetParent` 嵌入 `Progman` 桌面底层（不产生顶层全屏窗口，不触发 Wallpaper Engine 默认的“最大化暂停”），DWM 逐像素真透明显示，空白处鼠标移动与点击实时透传给底层动态壁纸，支持视频 / 场景 / 网页 / 3D / 音频响应壁纸零重复解码叠加。
-- **🧭 原生 32bpp 悬浮左侧任务栏 & 主题自适应磨砂菜单**
-  独立 C# Win32 `UpdateLayeredWindow` 分层窗口实现（仅约 `3 MB` 内存、静置 `0%` GPU），实时同步所有已打开的系统窗口；支持隐藏原生 Windows 任务栏（退出 100% 自动恢复）、支持靠左边缘自动隐藏滑出、全屏软件仍可贴边呼出，配套浅/深色自适应磨砂玻璃右键菜单。
+- **🧭 原生 32bpp 悬浮左侧任务栏、后台托盘 (`^`) & 磨砂玻璃菜单**
+  独立 C# Win32 `UpdateLayeredWindow` 分层窗口实现（仅约 `3 MB` 内存、静置 `0%` GPU），实时同步运行窗口、支持隐藏原生任务栏（退出 100% 自动恢复）与靠边自动隐藏滑出；内置与主题配套的**后台托盘浮层（`^`）**，实时发现最小化到右下角的后台应用（自动适配浅/深色单色图标对比度），支持左键唤出、右键菜单、悬停一键 `×` 退出后台进程及一键临时呼出原生系统栏。
 - **🧩 自定义自由组件 & 多形态应用分组**
   除标准分组外，支持自由拖拽放置的**本地 PNG / GIF 贴纸**（透明玻璃卡 / 圆形徽章 / 无框纯贴纸 / 拍立得相框）、**悬浮单图标气泡**（圆 / 方 / 胶囊），以及矩形 / 气泡阵 / 胶囊条 / 竖栏 / 方阵 **5 种分组形态**。
 - **🎛️ 真实桌面 1:1 实时同步 & 原地控制中心**
@@ -99,7 +99,7 @@
 
 ## 快速开始（免安装便携版）
 
-1. 前往 [Releases 最新版本](https://github.com/1012690263/ChengyuDesk/releases/latest) 下载 `ChengyuDesk-4.0.0-Windows-x64.zip`；
+1. 前往 [Releases 最新版本](https://github.com/1012690263/ChengyuDesk/releases/latest) 下载便携压缩包（如 `ChengyuDesk-4.0.1-Windows-x64.zip`）；
 2. 完整解压到任意目录（保留同目录的三个 WebView2 DLL）；
 3. 双击 `澄屿桌面.exe` 即可启动。
 
@@ -144,6 +144,8 @@ Start-Process -FilePath .\tests\out\澄屿桌面.exe -WindowStyle Hidden -Wait
 │   ├── DesktopHost.cs         # Progman/WorkerW 原生桌面底层嵌入、Wallpaper Engine 检测与透传
 │   ├── TaskbarHost.cs         # 原生 Windows 任务栏安全隐藏/恢复与 AppBar 靠边预留
 │   ├── TaskbarRail.cs         # 32bpp UpdateLayeredWindow 原生悬浮垂直任务栏
+│   ├── SystemTray.cs          # Windows 后台托盘应用发现、真实图标解析与唤出/关闭引擎
+│   ├── TrayPopup.cs           # 浅/深色磨砂玻璃后台托盘图标网格浮层
 │   ├── GlassMenu.cs           # 浅/深色主题自适应 32bpp 磨砂玻璃右键菜单
 │   ├── Windows.cs             # SetWinEventHook 活跃窗口枚举、UWP 解析与切换管理
 │   ├── MediaControl.cs        # Windows 原生 SMTC 多音源媒体信息与播放控制

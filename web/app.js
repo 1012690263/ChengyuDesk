@@ -40,6 +40,7 @@ port.addEventListener('message',({data:m})=>{
    if(m.evt==='visible'){visible=m.value;document.body.classList.toggle('paused',!visible||!!window.__sleeping);pauseVideo();if(visible&&!window.__sleeping)refreshMapped()}
    if(m.evt==='sleep'){window.__sleeping=!!m.value;document.body.classList.toggle('paused',!visible||window.__sleeping);pauseVideo();if(!window.__sleeping&&visible){updateStats();pollWindows?.();pollSmtc?.()}}
    if(m.evt==='windows'){pollWindows?.()}
+   if(m.evt==='toast'&&m.text){toast(m.text)}
    if(m.evt==='railState'){
      document.body.classList.toggle('has-native-rail',!!m.active);
      if(typeof m.hideSystemTaskbar==='boolean')state.prefs.hideSystemTaskbar=m.hideSystemTaskbar;

@@ -33,6 +33,7 @@ function prepareStudio(){
    power:'<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M5 10v4m3-4v4m3-4v4m3-4v4"/>',
    diagonal:'<path d="M6 18 18 6H8m10 0v10"/>',
    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
+   chevronUp:'<path d="m6 15 6-6 6 6"/>',
    leaf:'<path d="M12 20C-5 11 6 1 12 8c6-7 17 3 0 12Z"/>'
  });
  document.body.classList.toggle('windowed',!ctx.full);
@@ -415,7 +416,8 @@ function paintRail(){
  paintRailTasks(true);
  ensureRailTargets();
  syncRailConfig();
- $('#railStatus').innerHTML=`<button class="signal" title="网络设置">${svg('wifi')}</button><button class="battery" title="电源设置">${svg('power')}<small></small></button>`;
+ $('#railStatus').innerHTML=`<button class="trayBtn" title="后台托盘（查看并关闭最小化到右下角的应用）">${svg('chevronUp')}</button><button class="signal" title="网络设置">${svg('wifi')}</button><button class="battery" title="电源设置">${svg('power')}<small></small></button>`;
+ $('.trayBtn').onclick=e=>{e.stopPropagation();openControlPopover(e.currentTarget,'tray')};
  $('.signal').onclick=e=>{e.stopPropagation();openControlPopover(e.currentTarget,'wifi')};$('.battery').onclick=()=>call('device','battery');
  if(lastPower)paintMeters(lastPower);
 }
@@ -1024,6 +1026,51 @@ async function openControlPopover(anchor,kind){
    setTimeout(async()=>{await pollDevices();if(box.isConnected)openControlPopover(anchor,'bluetooth')},800);
   });
   $('#cpOpenSys',box).onclick=()=>{menus.replaceChildren();call('device','bluetooth')};
+  return;
+ }
+
+ if(kind==='tray'){
+  box.classList.add('tray-pop');
+  box.innerHTML=`<div class="cp-head">${svg('chevronUp')}<b>后台托盘</b><span class="stretch"></span><span class="cp-note">读取中…</span></div>`;
+  place();
+  const apps=await call('trayApps').catch(()=>[]);
+  if(!box.isConnected)return;
+  const list=Array.isArray(apps)?apps:[];
+  box.innerHTML=`<div class="cp-head">${svg('chevronUp')}<b>后台托盘</b><span class="tray-cnt">${list.length} 项</span><span class="stretch"></span>
+   <button type="button" class="mini" id="trayRef" title="刷新">${svg('refresh')}</button>
+   <button type="button" class="tray-nat" id="trayNat" title="临时显示 Windows 原生任务栏与系统托盘">原生栏 ↗</button></div>
+   <div class="tray-grid">${list.length?list.map((a,i)=>`<div class="tray-cell${a.mono===1?' is-mono-light':a.mono===-1?' is-mono-dark':''}" data-ti="${i}" title="${esc(a.name)} (${esc(a.exe)})\n左键唤出 · 右键更多 · 点 × 退出">
+    <button type="button" class="tray-open">${a.icon?`<img src="${esc(a.icon)}" alt="">`:`<span class="tray-fb">${esc((a.name||'?').slice(0,1).toUpperCase())}</span>`}</button>
+    <button type="button" class="tray-x" title="彻底退出「${esc(a.name)}」后台进程">×</button>
+   </div>`).join(''):'<p class="cp-note" style="grid-column:1/-1;text-align:center;padding:16px 0">暂无隐藏到后台托盘的应用</p>'}</div>
+   <div class="tray-foot" id="trayFoot">左键唤出界面 · 右键菜单 · 点 × 退出后台</div>`;
+  place();
+  const foot=$('#trayFoot',box);
+  const quitOne=async(a,force)=>{
+   foot.textContent='正在退出「'+a.name+'」…';
+   const ok=await call('trayQuit',`${a.pid}\t${a.exe}\t${force?'1':'0'}`).catch(()=>false);
+   toast(ok?`已退出后台应用「${a.name}」`:`无法结束「${a.name}」（可能需要管理员权限）`);
+   if(box.isConnected)openControlPopover(anchor,'tray');
+  };
+  $('#trayRef',box).onclick=()=>openControlPopover(anchor,'tray');
+  $('#trayNat',box).onclick=()=>{menus.replaceChildren();call('peekNativeTaskbar');toast('已临时显示 Windows 原生任务栏与系统托盘（12 秒后自动隐藏）')};
+  $$('.tray-cell',box).forEach((cell,i)=>{
+   const a=list[i];
+   cell.onmouseenter=()=>{foot.textContent=`${a.name} · 左键唤出 / 右键菜单 / × 退出`};
+   cell.onmouseleave=()=>{foot.textContent='左键唤出界面 · 右键菜单 · 点 × 退出后台'};
+   $('.tray-open',cell).onclick=()=>{menus.replaceChildren();call('trayActivate',`${a.pid}\t${a.path}\t${a.exe}`)};
+   $('.tray-x',cell).onclick=e=>{e.stopPropagation();quitOne(a,true)};
+   cell.oncontextmenu=e=>{
+    e.preventDefault();e.stopPropagation();
+    menu(e.clientX,e.clientY,[
+     ['打开 / 唤出 '+a.name,()=>call('trayActivate',`${a.pid}\t${a.path}\t${a.exe}`),'diagonal'],
+     a.path&&['在文件夹中定位程序',()=>call('trayReveal',a.path),'folder'],
+     '-',
+     ['优雅关闭窗口',()=>quitOne(a,false),'minus'],
+     ['彻底退出后台进程',()=>quitOne(a,true),'close']
+    ]);
+   };
+  });
  }
 }
 const dayID=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');

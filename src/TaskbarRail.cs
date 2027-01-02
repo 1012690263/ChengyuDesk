@@ -460,7 +460,7 @@ namespace Chengyu
             int batItemH = Math.Max(34, (int)Math.Round(32 * dpiScale));
             int clkItemH = Math.Max(26, (int)Math.Round(24 * dpiScale));
             int bGap = Math.Max(3, (int)Math.Round(3 * dpiScale));
-            int bottomTotalH = bottomItemH * 4 + batItemH + clkItemH + bGap * 6 + (int)Math.Round(24 * dpiScale);
+            int bottomTotalH = bottomItemH * 5 + batItemH + clkItemH + bGap * 7 + (int)Math.Round(24 * dpiScale);
             int appAreaBottom = Math.Max(appAreaTop + btn, h - bottomTotalH);
 
             // Group open windows by appKey with stable ordering
@@ -568,7 +568,7 @@ namespace Chengyu
                 curY += step;
             }
 
-            // Bottom system & desktop tool buttons (+, 拖动布局, 设置, Wi-Fi, 电池, 时钟)
+            // Bottom system & desktop tool buttons (+, 拖动布局, 设置, 后台托盘 ^, Wi-Fi, 电池, 时钟)
             int by = h - (int)Math.Round(8 * dpiScale);
             by -= clkItemH;
             lastClock = DateTime.Now.ToString("HH:mm");
@@ -579,6 +579,8 @@ namespace Chengyu
             by -= (bottomItemH + bGap);
             string wifiTip = wifiOnline ? (wifiName + (wifiSpeed > 0 ? " · " + wifiSpeed + " Mbps" : "")) : "网络未连接";
             slots.Add(new Slot { Id = "wifi", Kind = "wifi", Label = "网络", Tip = wifiTip + "（点击管理网络）", Rect = new Rectangle(padX, by, btn, bottomItemH) });
+            by -= (bottomItemH + bGap);
+            slots.Add(new Slot { Id = "tray", Kind = "tray", Label = "后台托盘", Tip = "后台托盘（查看、唤出或关闭最小化到右下角的后台应用）", Rect = new Rectangle(padX, by, btn, bottomItemH) });
             by -= (bottomItemH + bGap + (int)Math.Round(4 * dpiScale));
             slots.Add(new Slot { Id = "settings", Kind = "settings", Label = "设置", Tip = "个性化设置", Rect = new Rectangle(padX, by, btn, bottomItemH) });
             by -= (bottomItemH + bGap);
@@ -700,10 +702,10 @@ namespace Chengyu
                         int d2 = addSlot.Rect.Top - 5;
                         using (var p = new Pen(divColor, 1f)) g.DrawLine(p, w * 0.28f, d2, w * 0.72f, d2);
                     }
-                    var wifiSlot = slots.FirstOrDefault(s => s.Kind == "wifi");
-                    if (wifiSlot != null)
+                    var traySlot = slots.FirstOrDefault(s => s.Kind == "tray");
+                    if (traySlot != null)
                     {
-                        int d3 = wifiSlot.Rect.Top - 3;
+                        int d3 = traySlot.Rect.Top - 3;
                         using (var p = new Pen(divColor, 1f)) g.DrawLine(p, w * 0.30f, d3, w * 0.70f, d3);
                     }
 
@@ -881,6 +883,22 @@ namespace Chengyu
                 return;
             }
 
+            if (s.Kind == "tray")
+            {
+                // System tray overflow chevron (^) matching native taskbar hidden icons button
+                float d = dpiScale;
+                bool open = activeTray != null && !activeTray.IsDisposed && activeTray.Visible;
+                Color tc = (open || hovered) ? accent : ink;
+                using (var pen = new Pen(tc, 1.85f * d) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                {
+                    if (open)
+                        g.DrawLines(pen, new[] { new PointF(cx - 5.2f * d, cy - 2.2f * d), new PointF(cx, cy + 3.0f * d), new PointF(cx + 5.2f * d, cy - 2.2f * d) });
+                    else
+                        g.DrawLines(pen, new[] { new PointF(cx - 5.2f * d, cy + 2.2f * d), new PointF(cx, cy - 3.0f * d), new PointF(cx + 5.2f * d, cy + 2.2f * d) });
+                }
+                return;
+            }
+
             if (s.Kind == "wifi")
             {
                 float d = dpiScale;
@@ -1028,6 +1046,7 @@ namespace Chengyu
                 case "add": onAction("add", ""); break;
                 case "layout": onAction("layout", ""); break;
                 case "settings": onAction("settings", ""); break;
+                case "tray": ToggleTrayPopup(s); break;
                 case "wifi": onAction("wifi", ""); break;
                 case "battery": Connections.Action("battery"); break;
                 case "clock": onAction("calendar", ""); break;
@@ -1051,6 +1070,37 @@ namespace Chengyu
         }
 
         GlassMenu activeMenu;
+        TrayPopup activeTray;
+
+        void ToggleTrayPopup(Slot s)
+        {
+            if (activeTray != null && !activeTray.IsDisposed && activeTray.Visible)
+            {
+                activeTray.Dismiss();
+                activeTray = null;
+                Redraw();
+                return;
+            }
+            if (activeMenu != null && !activeMenu.IsDisposed) { activeMenu.Dismiss(); activeMenu = null; }
+            var pop = new TrayPopup(
+                darkTheme,
+                dpiScale,
+                delegate { onAction("peekNativeTaskbar", ""); },
+                delegate(string msg) { onAction("toast", msg); }
+            );
+            activeTray = pop;
+            popupDepth++;
+            pop.FormClosed += delegate {
+                if (activeTray == pop) activeTray = null;
+                popupDepth = Math.Max(0, popupDepth - 1);
+                leaveTick = Environment.TickCount;
+                pop.Dispose();
+                if (IsHandleCreated && !IsDisposed) Redraw();
+            };
+            int anchorY = s != null ? PointToScreen(new Point(0, s.Rect.Bottom)).Y : dockBounds.Bottom - 20;
+            pop.ShowAt(new Point(dockBounds.Left + railWidth + 8, anchorY));
+            Redraw();
+        }
 
         void ShowWindowSwitcher(Slot s, Point screenPt)
         {
@@ -1145,6 +1195,7 @@ namespace Chengyu
                 items.Add(new GlassMenu.Entry { Text = "显示澄屿桌面 (Win + D)", OnClick = delegate { onAction("showDesktop", ""); } });
                 items.Add(new GlassMenu.Entry { Text = "调整桌面布局（拖动组件）", OnClick = delegate { onAction("layout", ""); } });
                 items.Add(new GlassMenu.Entry { Text = "添加自由组件 / 分组", Badge = "plus", OnClick = delegate { onAction("add", ""); } });
+                items.Add(new GlassMenu.Entry { Text = "后台托盘（查看 / 关闭后台应用）", OnClick = delegate { ToggleTrayPopup(slots.FirstOrDefault(x => x.Kind == "tray")); } });
                 items.Add(new GlassMenu.Entry { Text = "极速搜索 (Ctrl + K)", OnClick = delegate { onAction("search", ""); } });
                 items.Add(new GlassMenu.Entry { Text = "3D 棱镜格子 (Ctrl + M)", OnClick = delegate { onAction("matrix", ""); } });
                 items.Add(GlassMenu.Sep());
@@ -1204,6 +1255,7 @@ namespace Chengyu
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            if (activeTray != null && !activeTray.IsDisposed) { activeTray.Dismiss(); activeTray = null; }
             if (activeMenu != null && !activeMenu.IsDisposed) { activeMenu.Dismiss(); activeMenu = null; }
             edgeTimer.Stop(); edgeTimer.Dispose();
             animTimer.Stop(); animTimer.Dispose();

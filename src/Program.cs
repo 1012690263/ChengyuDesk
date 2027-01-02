@@ -282,6 +282,13 @@ namespace Chengyu
                     railAutoHide = arg == "1";
                     ApplyFloatingRailState();
                     break;
+                case "peekNativeTaskbar":
+                    TaskbarHost.PeekNativeTaskbar(12000);
+                    Send(new { evt = "toast", text = "已临时显示 Windows 原生任务栏与系统托盘（12 秒后自动恢复隐藏）" });
+                    break;
+                case "toast":
+                    if (!String.IsNullOrEmpty(arg)) Send(new { evt = "toast", text = arg });
+                    break;
                 case "hideDesk": HideDesk(); break;
                 case "quit": if (!closing && !IsDisposed) BeginInvoke(new Action(QuitApp)); break;
             }
@@ -757,6 +764,34 @@ namespace Chengyu
                         var winList = await Task.Run(() => WindowsList.List());
                         data = winList;
                         if (rail != null && !rail.IsDisposed && rail.Visible) rail.UpdateWindows(winList);
+                        break;
+                    case "trayApps":
+                        data = await Task.Run(() => SystemTray.ListForWeb());
+                        break;
+                    case "trayActivate":
+                        {
+                            var p = arg.Split('\t');
+                            int tpid = 0; if (p.Length > 0) Int32.TryParse(p[0], out tpid);
+                            string tpath = p.Length > 1 ? p[1] : "";
+                            string texe = p.Length > 2 ? p[2] : "";
+                            data = await Task.Run(() => SystemTray.Activate(tpid, tpath, texe));
+                        }
+                        break;
+                    case "trayQuit":
+                        {
+                            var p = arg.Split('\t');
+                            int tpid = 0; if (p.Length > 0) Int32.TryParse(p[0], out tpid);
+                            string texe = p.Length > 1 ? p[1] : "";
+                            bool force = p.Length > 2 && p[2] == "1";
+                            data = await Task.Run(() => SystemTray.QuitApp(tpid, texe, force));
+                        }
+                        break;
+                    case "trayReveal":
+                        data = SystemTray.RevealInExplorer(arg);
+                        break;
+                    case "peekNativeTaskbar":
+                        TaskbarHost.PeekNativeTaskbar(12000);
+                        data = true;
                         break;
                     case "railConfig":
                         var rc = json.Deserialize<Dictionary<string, object>>(arg);
